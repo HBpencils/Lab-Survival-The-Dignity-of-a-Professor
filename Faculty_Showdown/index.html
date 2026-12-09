@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#111923"><meta name="apple-mobile-web-app-capable" content="yes"><title>랩실 생존기 : 교수의 품격 · 모바일</title><link rel="stylesheet" href="style.css"></head><body><main id="app"><canvas id="screen" width="1000" height="560"></canvas>
+<div id="controls" class="layer" hidden><button id="pause" aria-label="일시정지">Ⅱ</button><div id="pad" aria-label="이동 조이스틱"><span class="dir" style="left:50%;top:12%">점프</span><span class="dir" style="left:50%;top:88%">방어</span><span class="dir" style="left:12%;top:50%">◀</span><span class="dir" style="left:88%;top:50%">▶</span><div class="knob"></div></div><div id="actions"></div></div>
+<section id="menu" class="layer overlay"><h1>랩실 생존기 : 교수의 품격</h1><h2 id="heading">게임 불러오는 중…</h2><p id="hint"></p><div class="cards" hidden></div><p id="selInfo" hidden></p><div id="choices"></div></section>
+<!-- [SOUND] 음소거 · 볼륨 조절 UI -->
+<div id="soundUI"><button id="muteBtn" type="button" aria-label="음소거 (M)" title="음소거 (M)">🔊</button><button id="soundCfgBtn" type="button" aria-label="사운드 설정" title="사운드 설정">♪</button>
+<div id="soundPanel" hidden><label>BGM <input id="bgmVol" type="range" min="0" max="100" step="1"></label><label>효과음 <input id="sfxVol" type="range" min="0" max="100" step="1"></label><small>M 키 = 음소거</small></div></div>
+</main>
+<script src="game-data.js"></script>
+<!-- [SOUND] sound.js는 반드시 game.js보다 먼저 -->
+<script src="sound.js"></script>
+<script src="game.js"></script></body></html>
