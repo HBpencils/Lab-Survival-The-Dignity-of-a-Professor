@@ -1,0 +1,138 @@
+Faculty Showdown · 사운드 적용 가이드
+=====================================================
+
+■ 바뀐/추가된 파일
+  sound.js            [새 파일] 사운드 매니저 (합성음 엔진 + 음원 파일 로더 + 음소거/볼륨)
+  sounds/             [새 폴더] 직접 만든 음원을 넣는 곳 (비어 있어도 합성음으로 소리 남)
+  index.html          [수정] 음소거/볼륨 UI 추가, sound.js 불러오기
+  style.css           [수정] 맨 아래에 음소거/볼륨 UI 스타일 추가
+  game.js             [수정] "[SOUND]" 표시가 붙은 15곳에 재생 코드만 추가 (게임 로직은 그대로)
+  sound_changes.diff  원본 대비 바뀐 줄 전체 (VS Code에서 열면 초록색 = 추가된 줄)
+
+  ※ VS Code에서 Ctrl+Shift+F → "[SOUND]" 검색하면 수정 위치가 전부 나옵니다.
+
+
+■ 적용 순서 (원본 프로젝트에 직접 옮길 때)
+  1. sound.js 파일을 index.html과 같은 폴더에 넣기
+  2. sounds 폴더 만들기 (비워 둬도 됨)
+  3. index.html
+     - </main> 바로 위에 <div id="soundUI">…</div> 블록 붙여넣기
+     - <script src="game.js"> 바로 위에 <script src="sound.js"></script> 추가
+       (순서 중요: sound.js → game.js)
+  4. style.css 맨 아래에 "[SOUND] 음소거 · 볼륨 UI" 블록 붙여넣기
+  5. game.js에 아래 표의 15곳 적용
+  6. 브라우저 새로고침 → 아무 곳이나 한 번 클릭 → 타이틀 음악이 나오면 성공
+
+
+■ game.js 수정 위치 (위에서부터 순서대로)
+  ①  7번째 줄(clamp 정의) 바로 아래     사운드 연결부 블록: snd, panOf, sceneMusic, soundWatch
+  ②  button() 함수                       메뉴 버튼 클릭음 (확정 = ui_confirm, 보조 버튼 = ui_back)
+  ③  panel() 함수 끝                     sceneMusic(state) — 화면 상태에 맞는 BGM
+  ④  fight() 함수                        STAGE 소개 화면에서 들어올 때만 징 소리(fight_start)
+  ⑤  pause() 함수                        일시정지음
+  ⑥  result() 함수                       클리어/패배 징글 + 0.45초 뒤 재생, 2초 뒤 결과 BGM
+  ⑦  attack() 함수                       약/강공격 휘두르는 소리
+  ⑧  hit() 함수 (2곳)                    매개변수 kind 추가 → 가드 성공음/타격음/피격음/KO
+  ⑨  cast() 함수 (3곳)                   S 스킬(대시·백스텝·변신·텔레포트), A 스킬(투사체 종류별)
+  ⑩  updateActor() 중독 처리             중독 데미지 틱 소리
+  ⑪  updateActor() 근접 판정             hit(...)에 'heavy' / 'light' 전달
+  ⑫  updateShots()                       hit(...)에 'shot' 전달
+  ⑬  denySkill()                         쿨타임 중 스킬 누르면 거부음
+  ⑭  step() 끝                           soundWatch(점프·착지·가드·발소리) + 위기 레이어
+  ⑮  boot()의 card.onclick               캐릭터 카드 고르는 소리
+
+
+■ 상황 → 소리 연결표
+  화면                BGM 이름        언제
+  홈/캐릭터 선택      title           welcome(), select()
+  STAGE 1~2           battle          소개 화면부터 재생 → 전투 시작해도 끊기지 않고 이어짐
+  STAGE 3~4           boss            더 빠르고 무거운 곡
+  일시정지            (유지)          같은 곡을 작고 먹먹하게(duck), 계속하면 원래대로
+  체력 30% 미만       (유지)          곡은 그대로, 하이햇·아르페지오 레이어만 추가(긴장감)
+  스테이지 클리어     victory
+  최종(4단계) 클리어  ending
+  패배                defeat
+
+  다음 스테이지/다시 도전처럼 같은 곡이 이어지면 끊지 않고, 다른 곡일 때만 0.8초 페이드로 바뀝니다.
+
+
+■ 직접 만든 음원 넣기 — sounds/ 폴더에 "이 이름 그대로"
+  확장자는 .ogg → .mp3 → .wav 순서로 찾습니다. 하나만 넣어도 되고, 없는 건 합성음이 대신 납니다.
+
+  [BGM]
+  bgm_title     타이틀·메뉴          bgm_battle   1~2단계 전투
+  bgm_boss      3~4단계 전투         bgm_victory  스테이지 클리어
+  bgm_ending    최종 클리어          bgm_defeat   패배
+
+  [효과음]
+  ui_move ui_select ui_click ui_confirm ui_back ui_pause   메뉴/버튼
+  deny                       쿨타임 중 스킬 거부
+  fight_start                전투 시작 징
+  step jump land             발소리 / 점프 / 착지
+  dash                       정인희 S (런웨이 대시)
+  backstep                   장진호·설인환 S (백스텝)
+  teleport                   배근열 S (텔레포트)
+  powerup                    이희란·은종현 S (변신·강화)
+  guard                      방어 자세
+  block                      방어 성공(막기)
+  swing_light swing_heavy    약/강공격 휘두르기
+  hit_light hit_heavy        약/강공격 명중
+  hit_shot                   투사체·스킬 명중
+  skill_slash                정인희 A (가위)
+  skill_flask                장진호 A (시약)
+  skill_pillar               설인환 A (3D 프린팅)
+  skill_led                  이희란 A (LED 에너지탄)
+  skill_wave                 배근열 A (전자기파)
+  skill_carbon               은종현 A (카본 충격파)
+  skill_book skill_arc skill_smoke skill_burst   1~4단계 적 스킬
+  hurt                       내 캐릭터 피격
+  poison                     중독 데미지
+  ko                         KO
+  stage_clear final_clear defeat   결과 징글
+
+  예) sounds/bgm_battle.mp3, sounds/hit_heavy.wav
+
+
+■ 조작
+  M 키 또는 화면 위 🔊 버튼   음소거 켜기/끄기
+  ♪ 버튼                      BGM / 효과음 볼륨 슬라이더 (설정은 브라우저에 저장됨)
+
+
+■ 테스트 체크리스트
+  [ ] index.html을 열고 아무 곳이나 클릭하면 타이틀 BGM이 시작된다
+  [ ] 캐릭터 카드를 누르면 "띡", 대결 시작/전투 시작 버튼에 확정음이 난다
+  [ ] STAGE 소개 화면에서 전투 BGM이 시작되고, 전투 시작 시 끊기지 않고 징 소리가 겹친다
+  [ ] Z/X: 휘두르는 소리 → 맞으면 타격음 (X가 더 묵직함)
+  [ ] A: 교수마다 다른 스킬음 (가위 싹둑, 시약 찰랑, 프린터 지잉-쿵, LED 충전, 전자기 지직, 카본 쿵)
+  [ ] S: 대시/백스텝/변신/텔레포트 소리
+  [ ] 쿨타임 중 A/S를 누르면 "삐빅" 거부음
+  [ ] ↑ 점프 소리 + 착지 "툭", ← → 걸을 때 작은 발소리
+  [ ] ↓ 방어 중에 맞으면 "쨍" 금속음 (일반 타격음과 다름)
+  [ ] 적 위치에 따라 소리가 왼쪽/오른쪽에서 들린다 (이어폰으로 확인)
+  [ ] 체력 30% 아래로 떨어지면 BGM에 드럼이 촘촘해진다 (곡은 안 끊김)
+  [ ] ESC/Ⅱ 일시정지 → BGM이 작고 먹먹해짐 → 계속하기 → 원래대로
+  [ ] 이기면 KO → 팡파르 → 승리 BGM / 지면 하강음 → 패배 BGM
+  [ ] 다음 스테이지 → 전투 BGM, 3단계부터는 더 빠른 boss 곡
+  [ ] M 키로 음소거/해제, 🔊 아이콘이 🔇로 바뀐다 (한글 입력 상태에서도 동작)
+  [ ] ♪ 버튼 슬라이더로 BGM과 효과음 크기가 따로 조절되고, 새로고침해도 유지된다
+  [ ] sounds/에 bgm_title.mp3를 넣고 새로고침 → 합성음 대신 그 파일이 나온다
+  [ ] 다른 탭으로 갔다 오면 소리가 멈췄다가 다시 나온다
+  [ ] F12 콘솔에 빨간 "Uncaught" 오류가 없다
+
+
+■ 자주 묻는 것
+  · F12 콘솔에 "404" 또는 "ERR_FILE_NOT_FOUND"가 많이 보여요
+    → 정상입니다. sounds/에 어떤 파일이 있는지 하나씩 확인하는 흔적이고, 없으면 합성음을 씁니다.
+      없애고 싶으면 index.html의 sound.js 위에 아래 한 줄을 넣어 넣은 파일만 찾게 하세요.
+      <script>window.SOUND_CONFIG={manifest:['bgm_title','hit_heavy']}</script>
+      파일을 전혀 안 쓸 거면 {useFiles:false}
+  · 처음 열었을 때 소리가 안 나요
+    → 브라우저 정책상 클릭/터치/키 입력 전에는 소리를 낼 수 없습니다. 한 번 클릭하면 나옵니다.
+  · 아이폰에서 소리가 안 나요
+    → 무음 스위치가 켜져 있으면 웹 소리가 꺼집니다.
+  · 폴더 이름을 assets/audio로 바꾸고 싶어요
+    → <script>window.SOUND_CONFIG={basePath:'assets/audio/'}</script>
+  · 소리 크기를 바꾸고 싶어요
+    → 파일 음원: 파일 자체 볼륨 조절 / 합성음: sound.js의 RECIPES에서 vol 숫자를 바꾸세요.
+  · 합성 BGM 멜로디를 바꾸고 싶어요
+    → sound.js의 TRACKS에서 lead 문자열을 고치세요. 'E5' = 음, '-' = 늘이기, '.' = 쉼표, 한 칸 = 16분음표.
