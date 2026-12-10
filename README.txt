@@ -1,4 +1,4 @@
-Faculty Showdown 모바일판 · 조원 편집용
+Faculty Showdown · 조원 편집용
 
 1. ZIP을 모두 압축 해제한 뒤 index.html을 브라우저로 여세요.
 2. VS Code에서 압축을 푼 폴더 전체를 열고 수정하세요. 저장한 뒤 브라우저를 새로고침하면 반영됩니다.
